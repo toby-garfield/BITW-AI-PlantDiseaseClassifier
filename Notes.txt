@@ -1,0 +1,4 @@
+Created project
+got the dataset - got an 80-20 split of training to test dataset
+txt file lists the training files in raw to the split files
+can use name of directory for the labels for each plant type
