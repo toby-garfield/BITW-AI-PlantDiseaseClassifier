@@ -2,7 +2,7 @@
 training images,8751
 test images,10547
 disease classes,38
-correct predictions,8692
-incorrect predictions,1855
-test accuracy,82.41%
-test loss,0.5852
+correct predictions,9829
+incorrect predictions,718
+test accuracy,93.19%
+test loss,0.2374
