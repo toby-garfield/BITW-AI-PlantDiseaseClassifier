@@ -1,0 +1,256 @@
+---
+title: "A Growing Concern: Plant Disease Classification Using a Convolutional Neural Network"
+author: 
+  Peter Louis ○ Brad Griggs ○ Toby Garfield
+date: ""
+format:
+  revealjs:
+    theme: simple
+    smaller: true
+    css: ./style.css
+    mermaid-format: svg
+    transition: convex
+    slide-number: true
+    progress: true
+    center: false
+    navigation-mode: linear
+    controls: false
+    width: 1600
+    height: 900
+    margin: 0.08
+---
+
+::: {.notes}
+Our project, *A Growing Concern*, investigates whether a convolutional neural network can classify plant-leaf images. We chose this topic because disease affects crop production, food quality and farmers’ livelihoods. We will introduce the problem, explain our research and CNN, then discuss the evaluation. We distinguish a successful dataset experiment from evidence that a model is ready for real agricultural use.
+:::
+
+## Why plant disease identification matters {.incremental}
+
+- Disease can reduce crop yield and quality
+- Losses affect farmers and wider food supply chains
+- Early recognition may support timely intervention
+- Accessible screening tools could help prioritise further checks
+
+![](./assets/leaves-image-1.jpg){fig-align="center" fig-alt="photo of three different diseased leaves"
+width="80%"}
+
+::: {.notes}
+Plant diseases damage leaves and stems, disrupt growth and can reduce both yield and market quality. The paper cites the FAO estimate that pests and diseases contribute to losses of up to 40 per cent of global crops. This is a broad estimate, not a result from our experiment, but it demonstrates the scale of the issue. Earlier recognition may help farmers decide which plants need closer inspection. An image classifier could support that process, but it would not provide a confirmed diagnosis.
+:::
+
+## The identification challenge
+
+**Conventional approaches**
+
+- Visual inspection is quick, but depends on experience
+- Different causes can produce similar symptoms
+- Laboratory methods can be specific, but need samples and facilities
+
+**Our aim:** investigate image-based classification as a supplementary approach.
+
+::: {.notes}
+Visual inspection is accessible and immediate, but depends on the observer’s experience. Different pathogens, nutrient deficiencies and environmental stresses can produce similar symptoms. Laboratory methods such as microscopy, ELISA and PCR can provide more specific evidence, but require samples, facilities or trained staff. Our project does not aim to replace these methods. We investigate whether image classification could offer an initial screening indication and help identify plants that need further examination.
+:::
+
+## What previous research tells us
+
+**Mohanty, Hughes & Salathé (2016)**
+
+- Investigated deep CNNs for plant disease recognition
+- Used the PlantVillage image dataset
+- Reported **99.35%** accuracy in controlled testing
+- External-image performance fell to approximately **31%**
+
+**Key lesson:** strong dataset results do not guarantee field reliability.
+
+<!-- TODO IMAGE: Add a visual comparing controlled dataset images with real-world field photos. -->
+
+::: {.notes}
+Mohanty, Hughes and Salathé’s 2016 study influenced our approach. They tested deep CNNs, including AlexNet and GoogleNet, using PlantVillage images. Their strongest reported controlled-dataset accuracy was 99.35 per cent. However, external-image performance fell to around 31 per cent. This large decline suggests that a model can learn characteristics of its dataset or imaging conditions, not just disease symptoms. It shaped our interpretation: accuracy is useful, but the conditions of evaluation are crucial.
+:::
+
+## Research question and objectives {.incremental}
+
+**Research question:** Can a custom CNN classify labelled plant-leaf images into their assigned health categories?
+
+Our objectives:
+
+- Prepare and organise labelled images
+- Build a CNN using PyTorch
+- Train the network and track learning
+- Evaluate overall and category-level performance
+
+::: {.notes}
+Our research question was: can a custom CNN classify labelled plant-leaf images into their assigned health categories? We used supervised learning because each image had a label. Our objectives were to prepare the dataset, implement and train a network, and evaluate its predictions. We examined overall accuracy as well as precision, recall, F1 scores and a confusion matrix, so we could see whether performance was consistent across categories.
+:::
+
+## Dataset and preparation
+
+- **19,298 images** reported in the paper
+- **38 categories** stated in the methodology
+- Training set: **8,751 images**
+- Test set: **10,547 images**
+- Images resized to **128 × 128**
+- Augmentation applied to training images only
+
+<!-- TODO IMAGE: Dataset examples and/or a diagram of train/test folders. -->
+
+::: {.notes}
+The paper reports 19,298 images: 8,751 for training and 10,547 for testing. Images were arranged in category folders and loaded with PyTorch ImageFolder. We resized them to 128 by 128 pixels. Training images received random flips, rotations and colour adjustments; test images were not augmented. These transformations introduce variation and may reduce reliance on a fixed image appearance. A paper detail must be checked: it states 37 categories, while the classification report lists identifiers 0 through 37. We should reconcile the class count before submission.
+:::
+
+## How a CNN learns from images
+
+- Convolutional filters detect local visual patterns
+- ReLU introduces non-linearity
+- Pooling reduces spatial dimensions
+- Dense layers combine features for classification
+
+<!-- TODO IMAGE: Insert the team's CNN / convolution and pooling diagrams, with source credit. -->
+
+::: {.notes}
+CNNs process images using filters that learn local patterns. Early layers can respond to edges, boundaries and colour transitions; deeper layers combine these into more complex textures and shapes. ReLU adds non-linearity, while pooling reduces feature-map dimensions and computation. Fully connected layers combine the extracted features and produce class scores. During training, the network learns which patterns matter by comparing predictions with the known labels.
+:::
+
+## Our model architecture
+
+```{mermaid}
+flowchart TD
+    A["128 × 128 RGB leaf image"] --> B["Convolutional feature extraction"]
+    B --> C["ReLU and pooling"]
+    C --> D["Further convolutional layers"]
+    D --> E["Feature maps / flattening"]
+    E --> F["Fully connected classifier"]
+    F --> G["Class scores"]
+    G --> H["Predicted plant category"]
+```
+
+- Custom CNN implemented in PyTorch
+- Three convolutional feature-extraction layers
+- Dropout used as a regularisation technique
+- Fully connected layers produce category scores
+
+<!-- TODO IMAGE: Replace or supplement with an exact architecture diagram from the final, verified model. -->
+
+::: {.notes}
+We developed a custom CNN in PyTorch rather than using a pre-trained model. The paper describes three convolutional layers with pooling, followed by fully connected layers and a final classification layer. Convolutions extract features, and the classifier uses them to score possible categories. Dropout was included as a regularisation method. The final architecture diagram must match the exact code used for the reported run; the paper and notebook contain some differences, so the team should verify this rather than present an unconfirmed diagram.
+:::
+
+## Training and optimisation
+
+- **50 epochs** reported in the research paper
+- Batch-based training
+- Cross-entropy loss measures prediction error
+- Adam updates model weights
+- Training accuracy: approximately **30% → 87.2%**
+- Training loss: approximately **2.65 → 0.41**
+
+<!-- TODO IMAGE: Add the actual training accuracy and loss curves from the final paper/run. -->
+
+::: {.notes}
+The paper reports 50 training epochs, with images processed in batches. Each forward pass generated predictions, and cross-entropy measured the difference from the true labels. Backpropagation calculated gradients, while Adam updated the weights. Reported training accuracy increased from around 30 per cent to 87.2 per cent, and loss decreased from approximately 2.65 to 0.41. This indicates learning on the training data, but training performance alone cannot demonstrate generalisation.
+:::
+
+## Test results: the paper's figures
+
+# 93.19%
+
+**Overall test accuracy** · Research paper result · 10,547 test images
+
+| Evaluation | Paper result |
+|---|---:|
+| Total test images | 10,547 |
+| Correct predictions | 9,829 |
+| Incorrect predictions | 718 |
+| Test accuracy | **93.19%** |
+| Classification error | **6.81%** |
+
+::: {.notes}
+These figures come from the research paper. The model was tested on 10,547 images, correctly classifying 9,829 and misclassifying 718. Overall accuracy was 93.19 per cent, with a 6.81 per cent classification error. In other words, it classified just over nine in ten test images correctly. This is a promising dataset result, but it does not mean the model would diagnose plants with 93 per cent reliability in the field. Real photographs may have different backgrounds, lighting and camera conditions.
+:::
+
+## Category-level performance
+
+**The average can hide difficult classes**
+
+- Class 8: **F1 = 0.991**, 233 test images 100% precision
+- Class 19: **F1 = 0.784**, 16 test images 68.6% precision
+- Class 19 recall: **0.914**
+- Weighted F1: **0.905**
+- Macro F1: **0.887**
+
+<!-- TODO IMAGE: Insert the paper's classification report or a clear bar chart of class F1 scores. -->
+
+::: {.notes}
+Category metrics show why the headline score is not the whole story. Class 8 achieved an F1 score of 0.991 across 233 images. Class 22 achieved 0.476, with recall of 0.312, from only 16 test images. The small support means we should be cautious, but it highlights a weaker category. The paper reports macro F1 of 0.858 and weighted F1 of 0.900. Macro F1 weights each class equally; weighted F1 gives larger classes more influence. The class-name mapping should be checked before attaching disease names to numeric labels.
+:::
+
+## Understanding the confusion matrix
+
+- Shows correct predictions along the diagonal
+- Off-diagonal cells represent misclassifications
+- Reveals which categories are confused with others
+- Helps target further investigation
+
+<!-- TODO IMAGE: Insert Figure 5 — the actual confusion matrix from the research paper. -->
+
+::: {.notes}
+A confusion matrix compares actual labels with predicted labels. Correct classifications appear on the diagonal; cells outside it show errors. It can reveal which categories the model confuses and help guide further work. Two models with similar accuracy may make different mistakes, and some category confusions could matter more in practice. Insert the paper’s actual matrix here, with readable labels and a caption, so the audience can inspect the pattern directly.
+:::
+
+## Discussion: what do the results mean?
+
+**What the experiment supports**
+
+- The CNN classified many held-out dataset images correctly
+- The paper reports **93.19%** test accuracy
+- Performance varied across categories
+
+**What it does not yet establish**
+
+- Reliable performance on field photographs
+- Generalisation across farms, cameras and lighting
+- Replacement for expert or laboratory diagnosis
+
+::: {.notes}
+Our results support the aim within the dataset: the CNN classified many held-out images correctly and achieved 93.19 per cent test accuracy as reported in the paper. However, category-level performance varied. Previous research also shows that controlled-image accuracy can fall on external images. We have not established reliable performance across farms, cameras, lighting or complex backgrounds. The fairest conclusion is that this is a promising proof of concept, not a validated agricultural diagnostic system.
+:::
+
+## Limitations and next steps
+
+- Verify class count, class mapping and model architecture
+- Check train/test split provenance and possible overlap
+- Investigate weaker categories and imbalance
+- Use a validation set for model tuning
+- Test independent, field-style images
+
+<!-- TODO IMAGE: Add a simple future-work pipeline or a real-world testing photograph. -->
+
+::: {.notes}
+Next, we should reconcile the class count and verify that the architecture description matches the final code. We should document how the split was created and check for duplicate images across training and test sets. We can investigate weaker categories and class imbalance, using a separate validation set for any tuning. Most importantly, we should evaluate independent field-style images under varied lighting and backgrounds. That would provide more credible evidence of performance beyond the original dataset.
+:::
+
+## Conclusion
+
+### A promising proof of concept — generalisation still needs testing
+
+- Aim achieved within the dataset evaluation
+- Paper reports **93.19%** test accuracy
+- Further validation is needed before practical use
+
+::: {.notes}
+Our project asked whether a custom CNN could classify labelled plant-leaf images. The paper reports 93.19 per cent accuracy across 10,547 test images, with 9,829 correct predictions. This shows that CNN classification can work well on the dataset used. Yet performance varied by category, and the literature warns that controlled results may not transfer to real conditions. We consider the proof-of-concept aim met, while further validation is necessary before practical use. Thank you for listening.
+:::
+
+## Selected references
+
+- FAO (2020). Plant health and crop losses. Food and Agriculture Organization of the United Nations.
+- Khavimov et al. (2022). Review of plant disease identification methods.
+- Mohanty, S. P., Hughes, D. P. & Salathé, M. (2016). “Using deep learning for image-based plant disease detection.” *Frontiers in Plant Science*, 7. https://doi.org/10.3389/fpls.2016.01419
+- Juahari & Agrawal (2025). Review of plant diseases and crop yield and quality.
+
+<!-- TODO: Complete and verify the full bibliographic details of all references before presenting. -->
+
+::: {.notes}
+These are the main sources discussed in our paper. Before presenting, complete and verify the reference details and cite every added figure. Thank you.
+:::

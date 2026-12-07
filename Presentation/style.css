@@ -1,0 +1,63 @@
+
+/* Overall presentation */
+.reveal {
+    background: #07130e;
+    color: #e8f3eb;
+    font-family: "Inter", "Segoe UI", sans-serif;
+}
+
+/* Headings */
+.reveal h1,
+.reveal h2,
+.reveal h3 {
+    color: #b7f774;
+    font-weight: 700;
+    letter-spacing: -1px;
+    text-transform: none;
+}
+
+/* Large title */
+.reveal h1 {
+    font-size: 2.5em;
+    text-shadow: 0 0 25px rgba(120, 255, 120, 0.15);
+}
+
+/* Accent text */
+.reveal strong {
+    color: #b7f774;
+}
+
+/* Links */
+.reveal a {
+    color: #8de5a1;
+}
+
+/* Code blocks */
+.reveal pre {
+    border: 1px solid #254b35;
+    border-radius: 12px;
+    box-shadow: 0 10px 35px rgba(0, 0, 0, 0.3);
+}
+
+/* Images */
+.reveal img {
+    border-radius: 14px;
+    box-shadow: 0 12px 35px rgba(0, 0, 0, 0.35);
+}
+
+/* Slide number */
+.reveal .slide-number {
+    color: #b7f774;
+    background: transparent;
+}
+
+/* Progress bar */
+.reveal .progress {
+    color: #b7f774;
+    height: 4px;
+}
+
+/* Bullet points */
+.reveal ul li::marker {
+    color: #b7f774;
+}
